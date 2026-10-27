@@ -1,0 +1,1 @@
+[StockFlow on GitHub](https://github.com/jochemKok132/StockFlow) · [Features and to-do](https://github.com/jochemKok132/StockFlow/blob/master/FEATURES.md) · [Releases](https://github.com/jochemKok132/StockFlow/releases)

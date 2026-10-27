@@ -1,0 +1,8 @@
+- Customer login, registration and the moving sale request exist in the API, but there is no customer portal (front end) yet, so moving sales can only be requested through the API for now. It is planned at `https://jochemkok.nl/stockflow/public/`: add it as a third image in the release workflow and `docker-compose.yml` (port 5082), and uncomment the `/stockflow/public/` block in `deploy/nginx-stockflow.conf`.
+- The cash register does not update itself; it only shows that a new version exists. Shop computers need the new zip after each release.
+- If the GitHub repository is private, the download links on the releases page only work for people who are logged in to GitHub with access to the repository (and the API needs `Releases:Token`).
+- The default Docker setup is single-instance (SQLite + migrate on startup). Moving to multiple API instances needs a server database and migrations as a pipeline step.
+- Points earned before `AddPointsEarned` existed are unknown (0), so returns on those older receipts don't take points back.
+- Sending a supplier order only marks it *Sent* in StockFlow; it doesn't email or upload the order to the supplier yet.
+- Customers can't place customer orders online yet; that comes with the public site (the order source *Online* is already there).
+- Returned items don't get an expiry batch, so for products that can expire the next stock count sets the expiry dates right again.

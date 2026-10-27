@@ -1,0 +1,24 @@
+## Tests
+
+`StockFlow.UnitTests` (xUnit + Moq, about 725 tests). Run with `dotnet test` from the repository root or the Test Explorer. The release workflow runs them before anything is published.
+
+| Folder | Covers |
+|---|---|
+| `Services/` | Every Application service with mocked repositories: `CustomerService` (login, registration with welcome points, password change, update), `EmployeeService` (create, login, update, password reset), `ProductService`, `ProductBrandService`, `SalesService`, `ShelfService` (create, update, soft delete, not-found paths, sales/product re-linking), `RegisterDataService` (purchases, stock changes, points earned/used, returns, refunds, points taken back, the return record, unsellable products, customer order pickup), `SupplierService` (default supplier, suppliers with products, order day changes), `CustomerOrderService` pickup checks, `StockAllocator` (oldest customer order first), `StockAutomationService`, the product sales graph and `AuthenticationService` (JWT claims, expiry, missing configuration) |
+| `Services/AuditLogs/` | `CashRegisterLogsService` (receipt ids), `CustomerLogsService`, `EmployeeLogsService`, `StockLogsService` (product history: paging, stock-only filter, totals over all logs), `ReturnLogsService` (paging checks, lines and totals) |
+| `Services/Scheduling/` | `ScheduleGenerator` (roles, contract hours, one shift per day, availability, days off, fairness, open shifts) and `ScheduleService` (generating, regenerating drafts, the automation, confirming, adding / changing shifts, hidden drafts, swaps, exchanges, days off, reviews, cancelling, colleagues, shift and staff settings) |
+| `Validations/` | All validation rules: customers, employees, passwords, products, sales, shelves, brands, pagination, logs, purchases and returns |
+| `Mappings/` | `DifferenceFinder` (log messages), enum mappings, entity ↔ DTO mappings |
+| `Common/` | Shared rules: `ProductRules`, `PricePlanner`, `OrderDays`, `Reorder`, `ExpiryRules`, `LoyaltyPoints`, `ReturnRules`, `IdentifierFormats`, `ImageFormats` (detecting PNG / JPEG / GIF / WebP, allowed content types, the format after downsizing), `Code128` (codes, checksum, stop pattern, SVG and its width), `ScheduleRules` (week start, upcoming weeks, hours, availability), `StockLogMessages` (reading stock changes and receipt ids from log lines), `AppVersion` (display, comparing versions) |
+| `Infrastructure/` | `GitHubReleaseService` against a fake GitHub (mapping, drafts skipped, cash register asset, caching, stale fallback, errors), BCrypt `Password`, and the repositories against a real in-memory SQLite database (new customer / employee / receipt ids, barcodes, tag matching, soft delete, receipt filter, unique receipt ids, the new product filters, reserved and on-order amounts, suppliers, orders, customer orders, stock counts), and `OrderingFlowTests`, which run the ordering services against real repositories: price history, planned prices, adding to the supplier's open order, sending and receiving with expiry batches, customer order reservations and cancelling, automatic orders, forced expiry counts, recalls and write-offs that use the first expiring batch, and `ScheduleRepositoryTests` (weeks by date, confirmed shifts, approved days off, staff without admin and tester, cancelling requests of removed shifts, and the schedule service end-to-end against SQLite) |
+| `Api/` | Controllers: status codes and `ApiResponse` envelopes for the cash register, customer, employee and releases endpoints (200 / 400 / 401 / 404 / 503), and `ViewOnlyGuard` (Tester changes refused, reads and login allowed) |
+
+Conventions: one `Mock<T>` per constructor dependency, system under test in `_sut`, names like `MethodName_Scenario_ExpectedResult`, Arrange / Act / Assert blocks, `[Theory]` for input ranges. `Helpers/TestData.cs` builds the sample entities. Repository tests create only the tables (`CreateTables()`), so the seeders do not run and every test starts with an empty database.
+
+The Blazor management app and the WinForms cash register have no automated UI tests; their logic lives in the services and shared rules that are tested here.
+
+## CI
+
+`.github/workflows/ci-build-test.yml` runs on pull requests to `master` and on pushes to `master`: restore, build (Release) and test with .NET 10. The cash register project sets `EnableWindowsTargeting`, so the whole solution also builds on the Linux runner.
+
+The standard Visual Studio `.gitignore` ignores every folder named `Releases` or `bootstrap`. Source folders with those names are re-included at the bottom of `.gitignore` (`StockFlow.Shared/DTOs/Releases/`, `StockFlow.Infrastructure/Releases/` and `StockFlow.ManagementApp/wwwroot/lib/bootstrap/`). If you add another source folder with an ignored name, add a matching `!` rule, or CI will fail on missing types.
